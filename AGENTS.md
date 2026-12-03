@@ -1,0 +1,101 @@
+# AGENTS.md — Fantascimmiapp
+
+> **Leggi questo file per primo.** Contiene le regole operative per lavorare su questo repo in modo veloce, corretto ed economico.
+
+---
+
+## 1. Contesto rapido
+- **Progetto**: gestionale fantacalcio iOS/Android — React Native (Expo 58) + NestJS 12 + PostgreSQL/Prisma
+- **Stato aggiornato**: `PROJECT_LOG.md` (fonte di verità per roadmap, decisioni, sessioni)
+- **Stack versionato** (non fidarti della memoria — vedi §2):
+  - Expo SDK 58 · React Native 0.88 · React 19.3
+  - NestJS 12 · TypeScript 6 · Node 22+
+  - NativeWind 4 (Tailwind 3.4) · Expo Router · TanStack Query · Zustand
+
+---
+
+## 2. Regola #1 — Non allucinare: usa skill e docs versionati
+Lo stack è **giovane e in rapida evoluzione**. Le API che ricordi sono probabilmente obsolete.
+
+| Area | Cosa fare |
+|------|-----------|
+| **NestJS** | Usa le skill in `api/.agents/skills/` (`nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`). Leggi `api/AGENTS.md`. |
+| **Expo / RN** | Leggi `mobile/AGENTS.md`. Prima di toccare un'API Expo: `npx expo install <pkg>` (risolve versioni compatibili), consulta `https://docs.expo.dev/versions/v58.0.0/` o `https://docs.expo.dev/llms.txt`. |
+| **Prisma / DB** | Non ancora configurato — quando lo sarà, usa `npx prisma` e le migration generate. |
+| **Generale** | Se non sei sicuro, **cerca nel codice esistente** o **chiedi** — non inventare. |
+
+---
+
+## 3. Comandi verificati (gate obbligatori)
+
+### API (`api/`)
+```bash
+npm run build          # build produzione (dist/)
+npm run lint           # oxlint --type-aware
+npm test               # jest (unit + e2e)
+npm run start:dev      # dev server con watch
+```
+**Gate**: `npm run build && npm run lint && npm test` **devono essere verdi** prima di dichiarare un task completato.
+
+### Mobile (`mobile/`)
+```bash
+npx expo lint          # eslint (expo-config)
+npx tsc --noEmit       # typecheck
+npx expo start         # dev bundler
+npx expo install <pkg> # SEMPRE invece di npm/yarn/pnpm/bun add
+```
+**Gate**: `npx expo lint && npx tsc --noEmit` **devono essere puliti** prima di dichiarare un task completato.
+
+> ⚠️ Se usi bun (`bun.lock` presente), sostituisci `npx` con `bunx`.
+
+---
+
+## 4. Convenzioni di codice (reali, estratte dal repo)
+
+| Regola | Dettaglio |
+|--------|-----------|
+| **TypeScript** | `strict: true`, no `any` esplicito (oxlint `typescript/no-explicit-any: off` ma evitalo), `no-floating-promises: error` |
+| **Formatting** | 2 spazi, LF, UTF-8 (`.editorconfig`), Prettier su `api/`, ESLint Expo su `mobile/` |
+| **Naming** | `camelCase` variabili/funzioni, `PascalCase` componenti/tipi, `kebab-case` file (es. `league-service.ts`, `PlayerCard.tsx`) |
+| **Struttura mobile** | Route in `mobile/src/app/` (Expo Router), componenti/hooks/utils **fuori** da `app/` |
+| **Struttura API** | Moduli NestJS in `api/src/` — controller/service/module per feature; test `*.spec.ts` accanto al codice |
+| **Dipendenze** | `expo install` per mobile; per API valuta prima `@nestjs/*` first-party packages (vedi `api/AGENTS.md` §1) |
+
+---
+
+## 5. Definition of Done (DoD)
+Un task è **completato** solo se:
+- [ ] Build/typecheck/lint verdi (comandi §3)
+- [ ] Test coprono il comportamento **cambiato** (non serve e2e broad)
+- [ ] `PROJECT_LOG.md` aggiornato (§9 del log: sessione, file toccati, decisioni, roadmap, rischi)
+- [ ] Nessun `console.log` / codice commentato / TODO lasciati nel diff
+
+---
+
+## 6. RCT — Cosa NON fare (Red Flag)
+
+| ❌ Non fare | ✅ Invece |
+|-------------|-----------|
+| Modificare `ios/` o `android/` (generate da CNG) | Configura in `app.json` / config plugins |
+| `npm add <pkg>` in mobile | `npx expo install <pkg>` |
+| Aggiungere librerie senza controllare skill/modules first-party | `api/AGENTS.md` elenco pacchetti NestJS; Expo modules推荐 |
+| Inventare API / parametri / nomi campi | Leggi codice esistente / schema / chiedi |
+| Dichiarare "fatto" senza gate §3 | Esegui i comandi, allega output se serve |
+| Lasciare `PROJECT_LOG.md` stale | Aggiorna a fine sessione (protocollo §9) |
+
+---
+
+## 7. Come lavorare con me (agente)
+1. **Leggi questo file** + `PROJECT_LOG.md` all'inizio.
+2. **Pianifica** se il task è >1 passo (usa `plan_mode`).
+3. **Esegui** in Act mode: comandi veri, file veri, verifica gate.
+4. **A fine sessione**: aggiorna `PROJECT_LOG.md` (data, attività verificate, file, decisioni, rischi).
+
+---
+
+## 8. Riferimenti veloci
+- `PROJECT_LOG.md` — diario, roadmap, ADR, rischi
+- `api/AGENTS.md` — NestJS specifico, skill, Observe
+- `mobile/AGENTS.md` — Expo/Router/EAS specifico
+- `api/.agents/skills/` — 6 skill NestJS (auth, data, feature, testing, production, base)
+- `api/.oxlintrc.json`, `mobile/eslint.config.js`, `tailwind.config.js` — config lint/style

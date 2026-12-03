@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.2.0  
+**Versione documento:** 0.4.0  
 **Ultimo aggiornamento:** 3 dicembre 2026  
-**Stato progetto:** repository e scaffold iniziali creati; avvio dei progetti e configurazione ambiente ancora da verificare
+**Stato progetto:** scaffold verificati; API e mobile avviati; AGENTS.md root + mobile creati; skill expo-router creata; prossime skill da completare prima di codice
 
 ## 1. Panoramica
 
@@ -62,6 +62,7 @@ fantascimmiapp/
 ├── .editorconfig
 ├── .gitignore
 ├── PROJECT_LOG.md
+├── AGENTS.md                    # NEW: root guidelines per agenti
 ├── api/
 │   ├── .agents/...
 │   ├── .gitattributes
@@ -77,13 +78,58 @@ fantascimmiapp/
     ├── package.json
     ├── package-lock.json
     ├── tsconfig.json
+    ├── AGENTS.md                # UPDATED: conventions Fantascimmiapp
+    ├── .agents/
+    │   └── skills/
+    │       └── expo-router/     # NEW: skill completa con 4 reference
     ├── src/
     └── assets/
 ```
 
-Nota: la struttura sopra riassume i file tracciati; `api/.agents/` contiene le skill e i riferimenti NestJS generati/presenti nello scaffold. Non risultano ancora verificati `docker-compose.yml`, una cartella `packages/` o un `README.md` nella root.
+Nota: la struttura sopra riassume i file tracciati; `api/.agents/` contiene le skill e i riferimenti NestJS generati/presenti nello scaffold; `mobile/.agents/skills/expo-router/` è la prima skill mobile creata. Non risultano ancora verificati `docker-compose.yml`, una cartella `packages/` o un `README.md` nella root.
 
 ## 5. Registro sessioni
+
+### Sessione 04 — 3 dicembre 2026
+
+**Stato:** Guidelines agenti create; skill expo-router strutturata; prossime skill da completare prima di partire col codice prodotto.
+
+Attività completate e verificate:
+- Creato `AGENTS.md` in root — guida operativa unica per agenti (100 righe, 8 sezioni: contesto, regola anti-allucinazione, comandi gate, convenzioni, DoD, RCT, workflow, riferimenti)
+- Esteso `mobile/AGENTS.md` — aggiunta sezione "Fantascimmiapp conventions" che rimanda al root
+- Creata skill `mobile/.agents/skills/expo-router/` con 4 reference file:
+  - `route-structure.md` — naming, route groups `(auth)/(app)`, dynamic segments `[leagueId]`, layout annidati
+  - `typed-routes.md` — `useLocalSearchParams` + Zod parse, parametri opzionali, query string, strict validation
+  - `navigation-patterns.md` — `Link` vs `router.push/replace/back`, modal presentation, deep link test, auth guards (layout-level + route-level)
+  - `tabs-stack.md` — Tabs root + Stack per tab, icone `@expo/vector-icons`, `tabBarBadge` notifiche, header custom, cross-tab navigation
+- Verificati gate: `npm run lint` (API) ✅, `npx expo lint` (mobile) ✅, `npx tsc --noEmit` (mobile) ✅
+
+File creati/modificati:
+- `AGENTS.md` (root, nuovo)
+- `mobile/AGENTS.md` (esteso)
+- `mobile/.agents/skills/expo-router/SKILL.md` (nuovo)
+- `mobile/.agents/skills/expo-router/references/route-structure.md` (nuovo)
+- `mobile/.agents/skills/expo-router/references/typed-routes.md` (nuovo)
+- `mobile/.agents/skills/expo-router/references/navigation-patterns.md` (nuovo)
+- `mobile/.agents/skills/expo-router/references/tabs-stack.md` (nuovo)
+
+Decisioni:
+- Pattern skill: seguire struttura NestJS (`SKILL.md` + `references/`) per coerenza
+- Una skill per area mobile: router, nativewind, tanstack-query, zustand, eas-build
+- Non partire col codice prodotto finché le skill core non sono pronte (riduce allucinazioni e ri-lavoro)
+
+Problemi e rischi aperti (aggiornati):
+- Skill mobile rimanenti da creare prima di scrivere feature code
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+
+Prossimi passi (prima di codice prodotto):
+1. Creare skill `nativewind` (styling, theme, dark mode, responsive)
+2. Creare skill `tanstack-query` (query keys, invalidation, optimistic mutations per aste)
+3. Creare skill `zustand` (store pattern, persistence, devtools)
+4. Creare skill `eas-build` (profili, env, OTA, submit)
+5. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+6. Definire ADR per regolamento fantacalcio e modalità asta
 
 ### Sessione 01 — 3 dicembre 2026
 
@@ -122,6 +168,24 @@ Non ancora verificato:
 - Compatibilità e configurazione NativeWind con la versione Expo installata.
 - PostgreSQL locale tramite Docker.
 - Installazione e configurazione Prisma e prima migrazione.
+
+### Sessione 03 — 3 dicembre 2026
+
+**Stato:** scaffold verificati; API e mobile avviati con successo; Foundation parzialmente completata.
+
+Attività completate e verificate:
+- **Typecheck**: `tsc --noEmit` ✅ 0 errori su entrambi i progetti (`api/`, `mobile/`).
+- **Lint**: `oxlint --type-aware` (API) 0 warning/errori; `expo lint` (mobile) 0 problemi.
+- **Build produzione API**: `npm run build` ✅ completato senza errori (output in `dist/`).
+- **Avvio backend NestJS**: `npm run start:dev` ✅ server attivo su `http://localhost:3000`, endpoint `GET /` risponde `Hello World!`.
+- **Avvio app Expo**: `npx expo start` ✅ Metro bundler attivo su porta 8081, web bundle servito correttamente (Expo Router, typedRoutes, reactCompiler attivi).
+- **Compatibilità NativeWind**: confermata — Tailwind 3.4 + NativeWind 4.2.7 con Expo SDK 58, babel/metro config presenti e funzionanti.
+
+Non ancora verificato / prossimi passi:
+- PostgreSQL locale tramite Docker.
+- Installazione e configurazione Prisma e prima migrazione.
+- Verificare comunicazione e configurazione base tra app e API (client HTTP, auth, env).
+- Installazione dipendenze prodotto: TanStack Query, Zustand, React Hook Form, Zod, librerie auth/realtime.
 
 ## 6. Roadmap
 
@@ -166,6 +230,8 @@ Non ancora verificato:
 | ADR-007 | Provider per voti e statistiche | Da decidere |
 | ADR-008 | Regolamento fantacalcio | Da decidere |
 | ADR-009 | Modalità asta | Da decidere |
+| ADR-010 | AGENTS.md root + skill pattern per agenti | Scelta; `AGENTS.md` root creato, `expo-router` skill creata |
+| ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; prossime: nativewind, tanstack-query, zustand, eas-build |
 
 ## 8. Problemi e rischi aperti
 
