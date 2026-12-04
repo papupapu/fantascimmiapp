@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.6.0  
+**Versione documento:** 0.7.0  
 **Ultimo aggiornamento:** 4 dicembre 2026  
-**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router e nativewind completate; prossime skill: tanstack-query, zustand, eas-build
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind e **tanstack-query completate**; prossime skill: zustand, eas-build
 
 ## 1. Panoramica
 
@@ -133,6 +133,52 @@ Prossimi passi (prima di codice prodotto):
 4. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
 5. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
 6. Definire ADR per regolamento fantacalcio e modalità asta
+
+### Sessione 07 — 4 dicembre 2026
+
+**Stato:** Skill `tanstack-query` creata (server state, fetching, caching, invalidation, optimistic mutations, pagination, prefetch); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.7.0; ADR-014 aggiunto.
+
+Attività completate e verificate:
+- Creata skill `mobile/.agents/skills/tanstack-query/` con 5 reference file:
+  - `setup-and-config.md` — installazione (`npx expo install @tanstack/react-query @react-native-async-storage/async-storage` + persister npm), `createQueryClient` defaults, `Providers` con `focusManager` (AppState) + `onlineManager` (expo-network), persistenza AsyncStorage (in Expo Go, no dev build), devtools opzionali (Rozenite), ESLint plugin, nota React Compiler
+  - `persistence-and-devtools.md` — `PersistQueryClientProvider`, `createAsyncStoragePersister`, hydration gate, `maxAge`/`dehydrateOptions`, upgrade path `expo-sqlite/kv-store`, Rozenite dev-only
+  - `query-keys-and-patterns.md` — factory `qk` completa, `queryOptions`, `select`, `placeholderData`, `enabled`, stati pending/error/empty, retry/backoff, skeleton patterns, error boundary integration
+  - `mutations-and-optimistic.md` — mutazioni, invalidazione selettiva, esempio asta completo (bid + rilancio + rollback + concorrenza), `useMutationState`, `mutationKey`, errori 4xx/5xx
+  - `pagination-and-prefetch.md` — `useInfiniteQuery`, `getNextPageParam`, `FlatList` + `onEndReached`, prefetch al tap, polling asta live (`refetchInterval`), offline/online, `keepPreviousData` su cambio settimana
+- Aggiornato `AGENTS.md` root: §2 riga Expo/RN + skill tanstack-query, §8 riferimenti `mobile/.agents/skills/tanstack-query/`
+- Aggiornato `mobile/AGENTS.md`: sezione Skills con tanstack-query, mancanti ridotte a `zustand`, `eas-build`
+- Verificati gate: `npx expo lint` ✅, `npx tsc --noEmit` ✅
+
+File creati/modificati:
+- `mobile/.agents/skills/tanstack-query/SKILL.md` (nuovo)
+- `mobile/.agents/skills/tanstack-query/references/setup-and-config.md` (nuovo)
+- `mobile/.agents/skills/tanstack-query/references/persistence-and-devtools.md` (nuovo)
+- `mobile/.agents/skills/tanstack-query/references/query-keys-and-patterns.md` (nuovo)
+- `mobile/.agents/skills/tanstack-query/references/mutations-and-optimistic.md` (nuovo)
+- `mobile/.agents/skills/tanstack-query/references/pagination-and-prefetch.md` (nuovo)
+- `AGENTS.md` (root, §2 riga, §8 esteso)
+- `mobile/AGENTS.md` (sezione Skills aggiornata)
+- `PROJECT_LOG.md` (versione 0.7.0, Sessione 07, ADR-014)
+
+Decisioni:
+- ADR-014: Skill `tanstack-query` completa — convenzioni TanStack Query v5 (5.108.x) su React 19.3/Expo 58, factory `qk` query keys, `queryOptions` per riutilizzo/prefetch, `placeholderData` per transizioni, optimistic updates per aste (rilancio: `cancelQueries` + snapshot + `setQueryData`, rollback `onError`, invalidate `onSettled`), persistenza AsyncStorage 2.2.0 (in Expo Go, **no dev build**), polling asta live 1-2s, prefetch al tap, `useMutationState` cross-component. Decisioni implementative: A) `fetch` nativo + `src/lib/api-client.ts` (envelope provvisorio), niente axios; B) persistenza attiva da subito con AsyncStorage; C) Rozenite dev-only, task separato; D) test runner rinviato (gate = lint+tsc+manuale). Rischio: envelope API `{ data, error }` da ratificare quando API esce da scaffold.
+
+Problemi e rischi aperti (aggiornati):
+- Skill mobile rimanenti da creare prima di scrivere feature code: `zustand`, `eas-build`
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+
+Prossimi passi (prima di codice prodotto):
+1. Creare skill `zustand` (store pattern, persistence, devtools)
+2. Creare skill `eas-build` (profili, env, OTA, submit)
+3. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+4. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+5. Definire ADR per regolamento fantacalcio e modalità asta
+6. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
 
 ### Sessione 05 — 4 dicembre 2026
 
@@ -310,6 +356,7 @@ Non ancora verificato / prossimi passi:
 | ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; prossime: nativewind, tanstack-query, zustand, eas-build |
 | ADR-012 | Protocollo invocazione skill (auto via AGENTS.md + esplicita su richiesta) | Scelta; §2-bis aggiunto, mobile/AGENTS.md allineato |
 | ADR-013 | Skill `nativewind` completa (className, CSS variables, darkMode class, palette premium, migration, third-party) | Scelta; 4 reference, AGENTS.md allineati, darkMode: 'class' per toggle futuro |
+| ADR-014 | Skill `tanstack-query` completa (v5, factory qk, queryOptions, optimistic aste, persistenza AsyncStorage in Expo Go, polling live, prefetch) | Scelta; 5 reference, AGENTS.md allineati, decisioni A-D implementative, envelope API provvisorio |
 
 ## 8. Problemi e rischi aperti
 

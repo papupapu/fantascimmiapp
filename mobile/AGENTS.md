@@ -55,5 +55,6 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - `mobile/.agents/skills/expo-router/` — route structure, typed routes, navigation patterns, tabs/stack. **Da leggere prima di toccare `src/app/`.**
 - `mobile/.agents/skills/nativewind/` — styling, theme, dark mode, responsive, third-party interop. **Da leggere prima di scrivere UI.**
-- Skill mancanti (da creare prima di feature code): `tanstack-query`, `zustand`, `eas-build`.
+- `mobile/.agents/skills/tanstack-query/` — server state, fetching, caching, invalidation, optimistic mutations, pagination, prefetching. **Da leggere prima di scrivere data fetching.**
+- Skill mancanti (da creare prima di feature code): `zustand`, `eas-build`.
 - Se nessuna skill copre il task: cercare nel codice esistente o chiedere, non inventare.
