@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.5.0  
+**Versione documento:** 0.6.0  
 **Ultimo aggiornamento:** 4 dicembre 2026  
-**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router unica skill mobile presente; prossime skill: nativewind, tanstack-query, zustand, eas-build
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router e nativewind completate; prossime skill: tanstack-query, zustand, eas-build
 
 ## 1. Panoramica
 
@@ -81,14 +81,58 @@ fantascimmiapp/
     ├── AGENTS.md                # UPDATED: conventions Fantascimmiapp
     ├── .agents/
     │   └── skills/
-    │       └── expo-router/     # NEW: skill completa con 4 reference
+    │       ├── expo-router/     # NEW: skill completa con 4 reference
+    │       └── nativewind/      # NEW: skill completa con 4 reference
     ├── src/
     └── assets/
 ```
 
-Nota: la struttura sopra riassume i file tracciati; `api/.agents/` contiene le skill e i riferimenti NestJS generati/presenti nello scaffold; `mobile/.agents/skills/expo-router/` è la prima skill mobile creata. Non risultano ancora verificati `docker-compose.yml`, una cartella `packages/` o un `README.md` nella root.
+Nota: la struttura sopra riassume i file tracciati; `api/.agents/` contiene le skill e i riferimenti NestJS generati/presenti nello scaffold; `mobile/.agents/skills/expo-router/` e `mobile/.agents/skills/nativewind/` sono le skill mobile create. Non risultano ancora verificati `docker-compose.yml`, una cartella `packages/` o un `README.md` nella root.
 
 ## 5. Registro sessioni
+
+### Sessione 06 — 4 dicembre 2026
+
+**Stato:** Skill `nativewind` creata (styling, theme, dark mode, responsive, third-party interop); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.6.0; ADR-013 aggiunto.
+
+Attività completate e verificate:
+- Creata skill `mobile/.agents/skills/nativewind/` con 4 reference file:
+  - `setup-and-config.md` — installazione, verifica, `darkMode: 'class'`, breakpoints, helper theme (`platformSelect`, `platformColor`, `hairlineWidth`, `pixelRatio`, `fontScale`, `roundToNearestPixel`), opzioni Metro, note web
+  - `styling-patterns.md` — `className` core, varianti (record, `clsx`+`tailwind-merge`, `cva`), specificità/`!important`, units (`rem`/`px`/`dp`), flex defaults, `contentContainerClassName`, `gap`, platform modifiers, Reanimated caveat, card pattern premium
+  - `theming-darkmode.md` — palette premium (antracite `#0D0D0D`/`#1A1A1A`, oro `#FFD700`) → CSS variables, `rgb(var(--x) / <alpha-value>)` in `tailwind.config.js`, `vars()` runtime theming, `useColorScheme().setColorScheme()` + persistenza AsyncStorage, StatusBar sync, convivenza `ThemeProvider` expo-router, colori runtime via `color-tokens.ts`
+  - `migration-and-thirdparty.md` — mappa legacy (`constants/theme.ts`, `use-theme.ts`, `ThemedText`, `ThemedView`) → target, strategia incrementale, `remapProps`/`cssInterop` per `FlatList`/`ScrollView`/`StatusBar`/`@expo/ui`, typing globale `custom-components-env.d.ts`, gotcha `use-color-scheme.ts` collisione nomi
+- Aggiornato `AGENTS.md` root: §2 riga Expo/RN + skill nativewind, §8 riferimenti `mobile/.agents/skills/nativewind/`
+- Aggiornato `mobile/AGENTS.md`: sezione Skills con nativewind, mancanti ridotte a `tanstack-query`, `zustand`, `eas-build`
+- Verificati gate: `npx expo lint` ✅, `npx tsc --noEmit` ✅
+
+File creati/modificati:
+- `mobile/.agents/skills/nativewind/SKILL.md` (nuovo)
+- `mobile/.agents/skills/nativewind/references/setup-and-config.md` (nuovo)
+- `mobile/.agents/skills/nativewind/references/styling-patterns.md` (nuovo)
+- `mobile/.agents/skills/nativewind/references/theming-darkmode.md` (nuovo)
+- `mobile/.agents/skills/nativewind/references/migration-and-thirdparty.md` (nuovo)
+- `AGENTS.md` (root, §2 riga, §8 esteso)
+- `mobile/AGENTS.md` (sezione Skills aggiornata)
+- `PROJECT_LOG.md` (versione 0.6.0, Sessione 06, ADR-013)
+
+Decisioni:
+- ADR-013: Skill `nativewind` completa — convenzioni `className` + CSS variables design token, dark mode `class` + `colorScheme.set()` per toggle futuro, palette premium dark-first (antracite/oro), migrazione incrementale da `StyleSheet`/`ThemedText`/`ThemedView`, `remapProps`/`cssInterop` per third-party, collisione `useColorScheme` documentata
+- Dark mode: `darkMode: 'class'` in `tailwind.config.js` (abilita toggle manuale mantenendo default system), reversibile in 1 riga, testato comportamento system preference + toggle manuale
+
+Problemi e rischi aperti (aggiornati):
+- Skill mobile rimanenti da creare prima di scrivere feature code: `tanstack-query`, `zustand`, `eas-build`
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+
+Prossimi passi (prima di codice prodotto):
+1. Creare skill `tanstack-query` (query keys, invalidation, optimistic mutations per aste)
+2. Creare skill `zustand` (store pattern, persistence, devtools)
+3. Creare skill `eas-build` (profili, env, OTA, submit)
+4. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+5. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+6. Definire ADR per regolamento fantacalcio e modalità asta
 
 ### Sessione 05 — 4 dicembre 2026
 
@@ -265,6 +309,7 @@ Non ancora verificato / prossimi passi:
 | ADR-010 | AGENTS.md root + skill pattern per agenti | Scelta; `AGENTS.md` root creato, `expo-router` skill creata |
 | ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; prossime: nativewind, tanstack-query, zustand, eas-build |
 | ADR-012 | Protocollo invocazione skill (auto via AGENTS.md + esplicita su richiesta) | Scelta; §2-bis aggiunto, mobile/AGENTS.md allineato |
+| ADR-013 | Skill `nativewind` completa (className, CSS variables, darkMode class, palette premium, migration, third-party) | Scelta; 4 reference, AGENTS.md allineati, darkMode: 'class' per toggle futuro |
 
 ## 8. Problemi e rischi aperti
 
