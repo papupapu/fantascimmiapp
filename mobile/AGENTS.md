@@ -50,3 +50,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - **TypeScript**: strict, no `any` esplicito, no floating promises.
 - **Formatting**: 2 spazi, LF, UTF-8 (`.editorconfig` root), ESLint Expo config.
 - **DoD**: build/lint/typecheck verdi + test comportamento cambiato + `PROJECT_LOG.md` aggiornato.
+
+## Skills (rif. `../AGENTS.md` §2-bis)
+
+- `mobile/.agents/skills/expo-router/` — route structure, typed routes, navigation patterns, tabs/stack. **Da leggere prima di toccare `src/app/`.**
+- Skill mancanti (da creare prima di feature code): `nativewind`, `tanstack-query`, `zustand`, `eas-build`.
+- Se nessuna skill copre il task: cercare nel codice esistente o chiedere, non inventare.

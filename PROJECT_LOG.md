@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.4.0  
-**Ultimo aggiornamento:** 3 dicembre 2026  
-**Stato progetto:** scaffold verificati; API e mobile avviati; AGENTS.md root + mobile creati; skill expo-router creata; prossime skill da completare prima di codice
+**Versione documento:** 0.5.0  
+**Ultimo aggiornamento:** 4 dicembre 2026  
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router unica skill mobile presente; prossime skill: nativewind, tanstack-query, zustand, eas-build
 
 ## 1. Panoramica
 
@@ -89,6 +89,38 @@ fantascimmiapp/
 Nota: la struttura sopra riassume i file tracciati; `api/.agents/` contiene le skill e i riferimenti NestJS generati/presenti nello scaffold; `mobile/.agents/skills/expo-router/` è la prima skill mobile creata. Non risultano ancora verificati `docker-compose.yml`, una cartella `packages/` o un `README.md` nella root.
 
 ## 5. Registro sessioni
+
+### Sessione 05 — 4 dicembre 2026
+
+**Stato:** Protocollo invocazione skill formalizzato in AGENTS.md (§2-bis) + mobile/AGENTS.md allineato; PROJECT_LOG.md versione 0.5.0; ADR-012 aggiunto.
+
+Attività completate e verificate:
+- Aggiunto §2-bis "Come usare le skill (protocollo)" in `AGENTS.md` root — ordine di lettura, trigger automatico/esplicito, regole
+- Aggiornato rimando tabella §2 (riga Expo/RN) con skill expo-router
+- Aggiornati riferimenti §8: `mobile/.agents/skills/`, §2-bis
+- Esteso `mobile/AGENTS.md` con sezione "Skills" (expo-router + elenco skill mancanti)
+- Aggiornato `PROJECT_LOG.md`: versione 0.5.0, data 4 dicembre 2026, stato, Sessione 05, ADR-012
+
+File creati/modificati:
+- `AGENTS.md` (root, §2 riga, §2-bis nuovo, §8 esteso)
+- `mobile/AGENTS.md` (nuova sezione Skills)
+- `PROJECT_LOG.md` (versione, data, stato, Sessione 05, ADR-012)
+
+Decisioni:
+- ADR-012: Protocollo invocazione skill (auto via AGENTS.md + esplicita su richiesta) — le skill sono file Markdown, non plugin; `description` con "Use when…" è il trigger; §2-bis è l'autorità per agenti e umani
+
+Problemi e rischi aperti (invariati):
+- Skill mobile rimanenti da creare prima di scrivere feature code
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+
+Prossimi passi (prima di codice prodotto):
+1. Creare skill `nativewind` (styling, theme, dark mode, responsive)
+2. Creare skill `tanstack-query` (query keys, invalidation, optimistic mutations per aste)
+3. Creare skill `zustand` (store pattern, persistence, devtools)
+4. Creare skill `eas-build` (profili, env, OTA, submit)
+5. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+6. Definire ADR per regolamento fantacalcio e modalità asta
 
 ### Sessione 04 — 3 dicembre 2026
 
@@ -232,6 +264,7 @@ Non ancora verificato / prossimi passi:
 | ADR-009 | Modalità asta | Da decidere |
 | ADR-010 | AGENTS.md root + skill pattern per agenti | Scelta; `AGENTS.md` root creato, `expo-router` skill creata |
 | ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; prossime: nativewind, tanstack-query, zustand, eas-build |
+| ADR-012 | Protocollo invocazione skill (auto via AGENTS.md + esplicita su richiesta) | Scelta; §2-bis aggiunto, mobile/AGENTS.md allineato |
 
 ## 8. Problemi e rischi aperti
 

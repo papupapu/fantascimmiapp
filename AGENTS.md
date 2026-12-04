@@ -20,9 +20,30 @@ Lo stack è **giovane e in rapida evoluzione**. Le API che ricordi sono probabil
 | Area | Cosa fare |
 |------|-----------|
 | **NestJS** | Usa le skill in `api/.agents/skills/` (`nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`). Leggi `api/AGENTS.md`. |
-| **Expo / RN** | Leggi `mobile/AGENTS.md`. Prima di toccare un'API Expo: `npx expo install <pkg>` (risolve versioni compatibili), consulta `https://docs.expo.dev/versions/v58.0.0/` o `https://docs.expo.dev/llms.txt`. |
+| **Expo / RN** | Leggi `mobile/AGENTS.md` e la skill `mobile/.agents/skills/expo-router/`. Prima di toccare un'API Expo: `npx expo install <pkg>` (risolve versioni compatibili), consulta `https://docs.expo.dev/versions/v58.0.0/` o `https://docs.expo.dev/llms.txt`. |
 | **Prisma / DB** | Non ancora configurato — quando lo sarà, usa `npx prisma` e le migration generate. |
 | **Generale** | Se non sei sicuro, **cerca nel codice esistente** o **chiedi** — non inventare. |
+
+---
+
+## 2-bis. Come usare le skill (protocollo)
+
+Le skill sono file Markdown in `.agents/skills/<skill>/SKILL.md` + `references/`. Non sono plugin: vanno **lette** con i tool file.
+
+**Ordine di lettura obbligatorio**
+1. `AGENTS.md` (root) → `api/AGENTS.md` / `mobile/AGENTS.md`
+2. `SKILL.md` della skill dell'area (il campo `description` è il trigger)
+3. Solo i `references/*.md` citati dal `SKILL.md` che servono al task (progressive disclosure)
+
+**Chi le apre**
+- **Automatico**: l'agente le apre da solo quando il task rientra nel trigger `Use when…` della `description`.
+- **Esplicito**: su richiesta dell'utente ("usa la skill X") l'agente le apre sempre.
+
+**Regole**
+- Se il task tocca un'area con skill, la skill si legge **prima** di scrivere codice.
+- Se la skill manca: non inventare — cerca nel codice esistente o chiedi, e proponi di crearla.
+- Ogni nuova skill va aggiunta alla tabella §2 e ai riferimenti §8.
+- `SKILL.md` breve (≤ ~150 righe); i dettagli in `references/`.
 
 ---
 
@@ -98,4 +119,6 @@ Un task è **completato** solo se:
 - `api/AGENTS.md` — NestJS specifico, skill, Observe
 - `mobile/AGENTS.md` — Expo/Router/EAS specifico
 - `api/.agents/skills/` — 6 skill NestJS (auth, data, feature, testing, production, base)
+- `mobile/.agents/skills/` — 1 skill mobile (`expo-router` con 4 reference)
 - `api/.oxlintrc.json`, `mobile/eslint.config.js`, `tailwind.config.js` — config lint/style
+- §2-bis — protocollo invocazione skill
