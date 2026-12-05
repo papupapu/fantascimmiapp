@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.10.0  
+**Versione documento:** 0.11.0  
 **Ultimo aggiornamento:** 5 dicembre 2026  
-**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind, tanstack-query, zustand e **eas-build completate**; **tutte le skill core mobile pronte**; **CODEMAP.md + Growth Gates adottati** (§2-ter, §2-quater); prossimi passi: configurazione EAS reale, tailwind.config.js darkMode, Prisma/DB, ADR regolamento/asta
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind, tanstack-query, zustand e **eas-build completate**; **tutte le skill core mobile pronte**; **CODEMAP.md + Growth Gates adottati** (§2-ter, §2-quater); **dipendenze prodotto installate (TanStack Query 5.108.5, Zustand 5.1.0, Immer 11.2.14, AsyncStorage 2.2.0)**; prossimi passi: tailwind.config.js darkMode + token, Prisma/DB, ADR regolamento/asta, configurazione EAS reale
 
 ## 1. Panoramica
 
@@ -273,6 +273,50 @@ Prossimi passi (prima di codice prodotto):
 
 ---
 
+### Sessione 11 — 5 dicembre 2026
+
+**Stato:** Dipendenze prodotto mobile installate e verificate (TanStack Query + Zustand + Immer + AsyncStorage); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.11.0; ADR-018 aggiunto. **Foundation sbloccata per codice prodotto.**
+
+Attività completate e verificate:
+- **Batch A — Server state** (skill `tanstack-query` §1):
+  - `npx expo install @tanstack/react-query @react-native-async-storage/async-storage` → `@tanstack/react-query@^5.108.5`, `@react-native-async-storage/async-storage@2.2.0`
+  - `npm i @tanstack/query-async-storage-persister@5.108.5 @tanstack/react-query-persist-client@5.108.5` (peer `@tanstack/react-query: ^5.108.5` soddisfatto)
+- **Batch B — Client state** (skill `zustand` §1):
+  - `npx expo install zustand immer use-sync-external-store` → `zustand@^5.1.0`, `immer@^11.2.14`, `use-sync-external-store@^1.7.0`
+- **Verifiche gate** (tutti verdi):
+  - `npx expo-doctor` → 20/20 checks passed, no issues detected
+  - `npx expo lint` → 0 problemi
+  - `npx tsc --noEmit` → 0 errori
+- **Nota versioni**: skill citavano 5.108.4 per i persister; npm registry riporta 5.108.5 come latest → allineato a 5.108.5. `immer` v11 (skill ≥9.0.6). `use-sync-external-store` v1.7.0 (peer React 19 OK). Nessuna deviazione da `expo install` necessaria.
+
+File creati/modificati:
+- `mobile/package.json` (dipendenze aggiunte)
+- `mobile/package-lock.json` (aggiornato)
+- `AGENTS.md` (root, §2 riga Expo/RN: dipendenze ora installate)
+- `PROJECT_LOG.md` (versione 0.11.0, Sessione 11, ADR-018)
+
+Decisioni:
+- ADR-018: Installazione dipendenze prodotto mobile (Batch A+B) — versioni pin allineate al registry npm corrente; Expo SDK 58 compatibile; persistenza AsyncStorage attiva per TanStack Query (in Expo Go, no dev build); boundary server/client state confermato (TanStack Query ↔ Zustand). `expo-updates`/`expo-secure-store`/`expo-dev-client` **rinviati** (Batch C) per mantenere Expo Go; `tailwind.config.js` token (Batch D) e Prisma/Postgres (Batch E) prossimi step.
+
+Problemi e rischi aperti (aggiornati):
+- ~~Installazione dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)~~ ✅ **RISOLTO**
+- ~~Installazione `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)~~ ✅ **RISOLTO**
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+- Installazione `expo-updates` + `expo-secure-store` + configurazione EAS reale rinviata a task separato post-skill
+
+Prossimi passi (prima di codice prodotto):
+1. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+2. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+3. Definire ADR per regolamento fantacalcio e modalità asta
+4. Installare `expo-updates` + `expo-secure-store` + configurazione EAS reale (credenziali, env, secrets, canali)
+
+---
+
 ### Sessione 09 — 5 dicembre 2026
 
 **Stato:** Skill `eas-build` creata (build profiles, credentials, env/secrets, OTA updates, store submit, metadata); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.9.0; ADR-016 aggiunto. **Tutte le skill core mobile completate.**
@@ -451,7 +495,8 @@ Non ancora verificato / prossimi passi:
 - PostgreSQL locale tramite Docker.
 - Installazione e configurazione Prisma e prima migrazione.
 - Verificare comunicazione e configurazione base tra app e API (client HTTP, auth, env).
-- Installazione dipendenze prodotto: TanStack Query, Zustand, React Hook Form, Zod, librerie auth/realtime.
+- [x] Installazione dipendenze prodotto: TanStack Query, Zustand, Immer, AsyncStorage, persister.
+- [ ] Installazione dipendenze prodotto: React Hook Form, Zod, librerie auth/realtime.
 
 ## 6. Roadmap
 
@@ -465,10 +510,11 @@ Non ancora verificato / prossimi passi:
 - [x] Primo commit effettuato.
 - [ ] Verificare avvio del backend NestJS.
 - [ ] Verificare avvio dell'app Expo.
-- [ ] Configurare NativeWind secondo le versioni effettivamente installate.
+- [ ] Configurare NativeWind secondo le versioni effettivamente installate (darkMode: 'class' + token).
 - [ ] Preparare PostgreSQL in ambiente locale, preferibilmente con Docker.
 - [ ] Configurare Prisma e creare la prima migrazione.
 - [ ] Verificare comunicazione e configurazione base tra app e API.
+- [x] Installare dipendenze prodotto mobile: TanStack Query, Zustand, Immer, AsyncStorage, persister.
 
 ### Funzionalità prodotto
 
@@ -504,6 +550,7 @@ Non ancora verificato / prossimi passi:
 | ADR-015 | Skill `zustand` completa (v5, curried create, stable selectors/useShallow, selective persist, hydration gate, slices, scoped stores) | Scelta; 5 reference, AGENTS.md allineati, boundary server/client state, token in expo-secure-store |
 | ADR-016 | Skill `eas-build` completa (EAS CLI 28.x, SDK 58, 3 profili, fingerprints, OTA, submit, metadata) | Scelta; 6 reference, AGENTS.md allineati, **tutte le skill core mobile pronte** |
 | ADR-017 | `CODEMAP.md` leggero + Growth Gates automatici (G1–G5) | Scelta; §2-ter + §2-quater in AGENTS.md, DoD esteso, checker rinviato a G5, code-locator a G1 |
+| ADR-018 | Installazione dipendenze prodotto mobile (TanStack Query 5.108.5, Zustand 5.1.0, Immer 11.2.14, AsyncStorage 2.2.0) | Scelta; expo-doctor/lint/tsc verdi; Expo Go mantenuto; boundary server/client state confermato |
 
 ## 8. Problemi e rischi aperti
 
@@ -513,6 +560,13 @@ Non ancora verificato / prossimi passi:
 - Applicare autorizzazioni lato backend per ogni risorsa e operazione di lega.
 - Definire privacy policy, termini di servizio, gestione account e requisiti degli store prima della pubblicazione.
 - Verificare l'avvio effettivo di mobile e API prima di considerare conclusa la Foundation.
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+- Installazione `expo-updates` + `expo-secure-store` + configurazione EAS reale rinviata a task separato post-skill
 
 ## 9. Come aggiornare questo diario
 
