@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.7.0  
-**Ultimo aggiornamento:** 4 dicembre 2026  
-**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind e **tanstack-query completate**; prossime skill: zustand, eas-build
+**Versione documento:** 0.9.0  
+**Ultimo aggiornamento:** 5 dicembre 2026  
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind, tanstack-query, zustand e **eas-build completate**; **tutte le skill core mobile pronte**; prossimi passi: configurazione EAS reale, tailwind.config.js darkMode, Prisma/DB, ADR regolamento/asta
 
 ## 1. Panoramica
 
@@ -173,12 +173,111 @@ Problemi e rischi aperti (aggiornati):
 - Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
 
 Prossimi passi (prima di codice prodotto):
-1. Creare skill `zustand` (store pattern, persistence, devtools)
-2. Creare skill `eas-build` (profili, env, OTA, submit)
-3. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
-4. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
-5. Definire ADR per regolamento fantacalcio e modalità asta
-6. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
+1. Creare skill `eas-build` (profili, env, OTA, submit)
+2. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+3. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+4. Definire ADR per regolamento fantacalcio e modalità asta
+5. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
+6. Installare `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)
+
+### Sessione 08 — 5 dicembre 2026
+
+**Stato:** Skill `zustand` creata (client state, store patterns, persistence, devtools, slices, scoped stores, hydration gate); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.8.0; ADR-015 aggiunto.
+
+Attività completate e verificate:
+- Creata skill `mobile/.agents/skills/zustand/` con 5 reference file:
+  - `setup-and-config.md` — installazione (`npx expo install zustand @react-native-async-storage/async-storage`), exports map, `create<T>()()` curried, `combine`, breaking changes v5, React Compiler, ESLint
+  - `store-patterns.md` — slices con `StateCreator` + mutator, `combine`, selettori stabili `useShallow`/`shallow`, reset multi-store, Map/Set/Date, store scoped per lega con `createStore` + Context
+  - `persistence-and-hydration.md` — `persist` + AsyncStorage, `partialize`, `version`/`migrate`, `skipHydration: true` + hydration gate, `onRehydrateStorage`, `merge`, upgrade path `expo-sqlite/kv-store`, clear su logout
+  - `middleware-and-devtools.md` — `devtools` (opzioni, naming azioni, nota Redux DevTools su native), `immer` (tipi, bare import, mutator), `subscribeWithSelector`, ordine mutator (devtools→persist→immer→subscribeWithSelector), esempi combinati
+  - `fantascimmiapp-stores.md` — mappa store proposta per il dominio: `useSessionStore` (no persist, token in expo-secure-store), `useLeagueStore` (activeLeagueId, knownLeagues), `useUiStore` (themeMode, toasts), `useAuctionDraftStore` (ephemeral), `useLineupDraftStore` (scoped per leagueId+week)
+- Aggiornato `AGENTS.md` root: §2 riga Expo/RN + skill zustand, §8 riferimenti `mobile/.agents/skills/zustand/`
+- Aggiornato `mobile/AGENTS.md`: sezione Skills con zustand, mancanti ridotta a `eas-build`
+- Verificati gate: `npx expo lint` ✅, `npx tsc --noEmit` ✅
+
+File creati/modificati:
+- `mobile/.agents/skills/zustand/SKILL.md` (nuovo)
+- `mobile/.agents/skills/zustand/references/setup-and-config.md` (nuovo)
+- `mobile/.agents/skills/zustand/references/store-patterns.md` (nuovo)
+- `mobile/.agents/skills/zustand/references/persistence-and-hydration.md` (nuovo)
+- `mobile/.agents/skills/zustand/references/middleware-and-devtools.md` (nuovo)
+- `mobile/.agents/skills/zustand/references/fantascimmiapp-stores.md` (nuovo)
+- `AGENTS.md` (root, §2 riga, §8 esteso)
+- `mobile/AGENTS.md` (sezione Skills aggiornata)
+- `PROJECT_LOG.md` (versione 0.8.0, Sessione 08, ADR-015)
+
+Decisioni:
+- ADR-015: Skill `zustand` completa (v5.1.0) — convenzioni `create<T>()()` curried, selettori stabili obbligatori (`useShallow` da `zustand/react/shallow`), persistenza AsyncStorage selettiva (`partialize` senza auth/token), hydration gate (`skipHydration: true` + `useHydrated` hook), slices tipizzate con mutator ordinati (devtools→persist→immer→subscribeWithSelector), store scoped per lega via `createStore` + Context. Boundary netto: **server state → TanStack Query**, **client/UI state → Zustand**, niente duplicazione. Token JWT in `expo-secure-store` (task separato), non in AsyncStorage. Redux DevTools su native: API documentata ma integrazione reale task separato (bridge/community app).
+- `expo-secure-store` per token: decisionale separata, non installato in questa sessione.
+
+Problemi e rischi aperti (aggiornati):
+- Skill mobile rimanente da creare prima di scrivere feature code: `eas-build`
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+- Installazione `zustand`/`immer`/`use-sync-external-store` rinviata a task separato post-skill
+
+Prossimi passi (prima di codice prodotto):
+1. Creare skill `eas-build` (profili, env, OTA, submit)
+2. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+3. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+4. Definire ADR per regolamento fantacalcio e modalità asta
+5. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
+6. Installare `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)
+
+### Sessione 09 — 5 dicembre 2026
+
+**Stato:** Skill `eas-build` creata (build profiles, credentials, env/secrets, OTA updates, store submit, metadata); AGENTS.md root e mobile allineati; PROJECT_LOG.md versione 0.9.0; ADR-016 aggiunto. **Tutte le skill core mobile completate.**
+
+Attività completate e verificate:
+- Creata skill `mobile/.agents/skills/eas-build/` con 6 reference file:
+  - `setup-and-config.md` — CLI install, `eas init`, struttura `eas.json`, campi profilo build, config nativa `app.json` (`bundleIdentifier`, `package`, `runtimeVersion`, `updates`, `icon`, `scheme`), CNG
+  - `build-profiles-and-credentials.md` — 3 profili (development/preview/production), managed vs local credentials, internal distribution, dev client, simulator, `--local`, `--auto-submit`, artifact path, monorepo
+  - `env-and-secrets.md` — `eas env` vs `eas secret`, `EXPO_PUBLIC_*`, scope project/account/branch, CI/Workflows, `.env*.local`, no segreti in repo
+  - `ota-updates.md` — `expo-updates` install, `update:configure`, canali vs branch, runtimeVersion policies (`appVersion`/`fingerprint`/custom), `eas update`, rollout/rollback, preview, `useUpdates()`
+  - `submit-and-metadata.md` — `eas submit` (iOS ASC API Key, Android Service Account), `eas metadata` (store listing, screenshot, privacy), prerequisiti store, auto-submit
+  - `fantascimmiapp-eas.md` — `eas.json` proposto completo (3 profili + canali), env `API_URL` per ambiente, strategia OTA, bundle id/package placeholder, checklist pre-release
+- Aggiornato `AGENTS.md` root: §2 riga Expo/RN + skill eas-build, §8 riferimenti `mobile/.agents/skills/eas-build/`
+- Aggiornato `mobile/AGENTS.md`: sezione Skills con eas-build, **nessuna skill mancante**
+- Verificati gate: `npx expo lint` ✅, `npx tsc --noEmit` ✅
+
+File creati/modificati:
+- `mobile/.agents/skills/eas-build/SKILL.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/setup-and-config.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/build-profiles-and-credentials.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/env-and-secrets.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/ota-updates.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/submit-and-metadata.md` (nuovo)
+- `mobile/.agents/skills/eas-build/references/fantascimmiapp-eas.md` (nuovo)
+- `AGENTS.md` (root, §2 riga, §8 esteso)
+- `mobile/AGENTS.md` (sezione Skills aggiornata, rimossa "Skill mancanti")
+- `PROJECT_LOG.md` (versione 0.9.0, Sessione 09, ADR-016)
+
+Decisioni:
+- ADR-016: Skill `eas-build` completa (EAS CLI 28.1.x, Expo SDK 58) — convenzioni 3 profili build (development/preview/production) con canali OTA dedicati, `runtimeVersion: { "policy": "fingerprint" }` per sicurezza native↔JS, managed credentials per dev/preview, local per production, `EXPO_PUBLIC_API_URL` per client-side config, secrets (Sentry, Maps, keystore) in `eas secret`, `store.config.ts` per metadata, `autoIncrement: true` + `appVersionSource: "remote"` per versioning automatico. Placeholder `bundleIdentifier`/`package` da definire in ADR separato.
+- Nessuna installazione/credenziale EAS eseguita in questa sessione (skill = documentazione target); configurazione reale = task separato post-skill.
+
+Problemi e rischi aperti (aggiornati):
+- ~~Skill mobile rimanente da creare prima di scrivere feature code: `eas-build`~~ ✅ **RISOLTO**
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+- Installazione `zustand`/`immer`/`use-sync-external-store` rinviata a task separato post-skill
+- Installazione `expo-updates` + configurazione EAS reale rinviata a task separato post-skill
+
+Prossimi passi (prima di codice prodotto):
+1. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+2. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+3. Definire ADR per regolamento fantacalcio e modalità asta
+4. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
+5. Installare `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)
+6. Installare `expo-updates` + `expo-secure-store` + configurazione EAS reale (credenziali, env, secrets, canali)
 
 ### Sessione 05 — 4 dicembre 2026
 
@@ -353,10 +452,12 @@ Non ancora verificato / prossimi passi:
 | ADR-008 | Regolamento fantacalcio | Da decidere |
 | ADR-009 | Modalità asta | Da decidere |
 | ADR-010 | AGENTS.md root + skill pattern per agenti | Scelta; `AGENTS.md` root creato, `expo-router` skill creata |
-| ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; prossime: nativewind, tanstack-query, zustand, eas-build |
+| ADR-011 | Non scrivere codice prodotto finché skill core mobile non pronte | Scelta; **tutte le skill core completate** (expo-router, nativewind, tanstack-query, zustand, eas-build) |
 | ADR-012 | Protocollo invocazione skill (auto via AGENTS.md + esplicita su richiesta) | Scelta; §2-bis aggiunto, mobile/AGENTS.md allineato |
 | ADR-013 | Skill `nativewind` completa (className, CSS variables, darkMode class, palette premium, migration, third-party) | Scelta; 4 reference, AGENTS.md allineati, darkMode: 'class' per toggle futuro |
 | ADR-014 | Skill `tanstack-query` completa (v5, factory qk, queryOptions, optimistic aste, persistenza AsyncStorage in Expo Go, polling live, prefetch) | Scelta; 5 reference, AGENTS.md allineati, decisioni A-D implementative, envelope API provvisorio |
+| ADR-015 | Skill `zustand` completa (v5, curried create, stable selectors/useShallow, selective persist, hydration gate, slices, scoped stores) | Scelta; 5 reference, AGENTS.md allineati, boundary server/client state, token in expo-secure-store |
+| ADR-016 | Skill `eas-build` completa (EAS CLI 28.x, SDK 58, 3 profili, fingerprints, OTA, submit, metadata) | Scelta; 6 reference, AGENTS.md allineati, **tutte le skill core mobile pronte** |
 
 ## 8. Problemi e rischi aperti
 
