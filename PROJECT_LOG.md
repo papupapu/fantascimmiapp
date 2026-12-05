@@ -1,8 +1,8 @@
 # Fantascimmiapp — Diario di sviluppo
 
-**Versione documento:** 0.9.0  
+**Versione documento:** 0.10.0  
 **Ultimo aggiornamento:** 5 dicembre 2026  
-**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind, tanstack-query, zustand e **eas-build completate**; **tutte le skill core mobile pronte**; prossimi passi: configurazione EAS reale, tailwind.config.js darkMode, Prisma/DB, ADR regolamento/asta
+**Stato progetto:** AGENTS.md aggiornati con protocollo skill (§2-bis); mobile/AGENTS.md allineato; skill expo-router, nativewind, tanstack-query, zustand e **eas-build completate**; **tutte le skill core mobile pronte**; **CODEMAP.md + Growth Gates adottati** (§2-ter, §2-quater); prossimi passi: configurazione EAS reale, tailwind.config.js darkMode, Prisma/DB, ADR regolamento/asta
 
 ## 1. Panoramica
 
@@ -227,6 +227,51 @@ Prossimi passi (prima di codice prodotto):
 4. Definire ADR per regolamento fantacalcio e modalità asta
 5. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
 6. Installare `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)
+
+### Sessione 10 — 5 dicembre 2026
+
+**Stato:** `CODEMAP.md` root creato (indice spaziale leggero mobile+api); `AGENTS.md` aggiornato con §2-ter (CODEMAP: consultazione + manutenzione a fine task) e §2-quater (Growth Gates G1–G5, soglie misurabili, trigger automatici); `PROJECT_LOG.md` versione 0.10.0; ADR-017 aggiunto. **Documentazione agenti completa con evoluzione automatica.**
+
+Attività completate e verificate:
+- Creato `CODEMAP.md` root (~60 righe): entry point mobile (Expo Router, componenti, hook, skill ref), entry point API (NestJS bootstrap, moduli feature, skill ref), shared/root files
+- Aggiunto §2-ter in `AGENTS.md`: regola "leggi CODEMAP prima per 'dove sta X'", manutenzione a fine task solo su add/rename/delete file
+- Aggiunto §2-quater in `AGENTS.md`: 5 Growth Gates (G1 split per file count, G2 split per dimensioni CODEMAP, G3 CLAUDE.md per feature >10 file, G4 buco nel CODEMAP da ricerche ripetute, G5 staleness → checker deterministico)
+- Aggiornato DoD §5: `CODEMAP.md` aggiornato su add/rename/delete + verifica G1–G3 a inizio task se tocca codice
+- Aggiornati riferimenti §8: `CODEMAP.md`, §2-ter, §2-quater
+- Verificati gate: `npx expo lint` ✅, `npx tsc --noEmit` ✅, `npm run build && npm run lint && npm test` (API) ✅
+
+File creati/modificati:
+- `CODEMAP.md` (nuovo)
+- `AGENTS.md` (root, §2-ter nuovo, §2-quater nuovo, §5 DoD esteso, §8 riferimenti estesi)
+- `PROJECT_LOG.md` (versione 0.10.0, Sessione 10, ADR-017)
+
+Decisioni:
+- ADR-017: CODEMAP leggero + Growth Gates automatici — niente aggiornamento a ogni commit (costo/beneficio), soglie scritte nel file che l'agente legge sempre (AGENTS.md), checker `check-docs.mjs` rinviato a G5 (2 falsi positivi), code-locator subagente rinviato a G1. Guadagno: lookup O(1) per "dove sta X", staleness mitigata da aggiornamento-a-fine-task + clausola "hint not proof".
+
+Problemi e rischi aperti (invariati):
+- Prisma/DB non ancora configurato — blocca modelli dati e API reali
+- Provider dati calciatori/voti ancora da decidere (impatta schema Prisma)
+- `tailwind.config.js` richiede modifica per `darkMode: 'class'` + mapping colori/spacing/radius/font (task separato)
+- `src/hooks/use-color-scheme.ts` legacy da rinominare/deprecazione (collisione con `nativewind`)
+- Envelope API `{ data, error }` provvisorio — da confermare con API reale
+- Nessun test runner mobile (Jest/Vitest) — gate solo lint+tsc
+- Installazione `zustand`/`immer`/`use-sync-external-store` rinviata a task separato post-skill
+- Installazione `expo-updates` + `expo-secure-store` + configurazione EAS reale rinviata a task separato post-skill
+
+Prossimi passi (prima di codice prodotto):
+1. Applicare `darkMode: 'class'` + mapping token in `tailwind.config.js` + `global.css` CSS variables
+2. Configurare PostgreSQL + Prisma (Docker, prima migrazione)
+3. Definire ADR per regolamento fantacalcio e modalità asta
+4. Installare dipendenze TanStack Query + AsyncStorage + persister (task separato post-skill)
+5. Installare `zustand` + `immer` + `use-sync-external-store` (task separato post-skill)
+6. Installare `expo-updates` + `expo-secure-store` + configurazione EAS reale (credenziali, env, secrets, canali)
+
+**Finding Growth Gates (verifica automatica inizio task):**
+- G1: OK (mobile 19/40, api 5/25)
+- G2: OK (CODEMAP 87 righe, 8 KB < 150/8 KB)
+- G3: **TRIGGER** `mobile/src/components/` = 11 file > soglia 10 → valutare `CLAUDE.md` per shared UI (non feature vera, ma il gate ha funzionato)
+
+---
 
 ### Sessione 09 — 5 dicembre 2026
 
@@ -458,6 +503,7 @@ Non ancora verificato / prossimi passi:
 | ADR-014 | Skill `tanstack-query` completa (v5, factory qk, queryOptions, optimistic aste, persistenza AsyncStorage in Expo Go, polling live, prefetch) | Scelta; 5 reference, AGENTS.md allineati, decisioni A-D implementative, envelope API provvisorio |
 | ADR-015 | Skill `zustand` completa (v5, curried create, stable selectors/useShallow, selective persist, hydration gate, slices, scoped stores) | Scelta; 5 reference, AGENTS.md allineati, boundary server/client state, token in expo-secure-store |
 | ADR-016 | Skill `eas-build` completa (EAS CLI 28.x, SDK 58, 3 profili, fingerprints, OTA, submit, metadata) | Scelta; 6 reference, AGENTS.md allineati, **tutte le skill core mobile pronte** |
+| ADR-017 | `CODEMAP.md` leggero + Growth Gates automatici (G1–G5) | Scelta; §2-ter + §2-quater in AGENTS.md, DoD esteso, checker rinviato a G5, code-locator a G1 |
 
 ## 8. Problemi e rischi aperti
 

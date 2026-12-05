@@ -47,6 +47,32 @@ Le skill sono file Markdown in `.agents/skills/<skill>/SKILL.md` + `references/`
 
 ---
 
+## 2-ter. CODEMAP — Indice spaziale del codice
+
+`CODEMAP.md` (root) è il **lookup veloce** per "dove sta X": entry point, export principali, skill di riferimento. Percorsi relativi alla root del repo.
+
+**Regola**: per qualsiasi domanda "dove si tocca per…" / "dove è definito…", leggi **prima** `CODEMAP.md`. È un hint, non una prova: apri il file prima di affermare valori o che qualcosa manca.
+
+**Manutenzione**: aggiorna `CODEMAP.md` **a fine task** (incluso nel DoD §5) **solo se** hai aggiunto, rinominato o cancellato file. Non serve aggiornarlo per modifiche interne a file esistenti.
+
+---
+
+## 2-quater. Growth Gates — Soglie automatiche per far evolvere la documentazione
+
+Non devi ricordarle: le controllo io a inizio sessione (comandi `find`/`wc` banali). Se scattano, eseguo l'azione e la annoto in `PROJECT_LOG.md`.
+
+| Gate | Trigger (misurabile) | Azione automatica |
+|------|----------------------|-------------------|
+| **G1** | `mobile/src` > **40 file** *oppure* `api/src` > **25 file** | Split in `mobile/CODEMAP.md` + `api/CODEMAP.md` (root diventa indice) |
+| **G2** | `CODEMAP.md` > **150 righe / 8 KB** | Split per sotto-progetto + indice in root |
+| **G3** | Un singolo modulo/feature > **10 file** | Aggiungi `CLAUDE.md` di feature (pattern casa.it) |
+| **G4** | In una sessione faccio **> 3 ricerche "dove sta X"** sullo stesso tema | Il CODEMAP ha un buco → lo aggiorno (segno nel log) |
+| **G5** | Un path citato nel CODEMAP **non esiste** (staleness) → **2 volte** | Introduco checker deterministico `check-docs.mjs` (zero token, zero dep) |
+
+Le soglie G1–G3 le verifico con comandi a inizio task se il task tocca codice. G4–G5 emergono mentre lavoro. Il checker (G5) si aggiunge **solo quando serve davvero**.
+
+---
+
 ## 3. Comandi verificati (gate obbligatori)
 
 ### API (`api/`)
@@ -89,6 +115,8 @@ Un task è **completato** solo se:
 - [ ] Build/typecheck/lint verdi (comandi §3)
 - [ ] Test coprono il comportamento **cambiato** (non serve e2e broad)
 - [ ] `PROJECT_LOG.md` aggiornato (§9 del log: sessione, file toccati, decisioni, roadmap, rischi)
+- [ ] `CODEMAP.md` aggiornato se file aggiunti/rinominati/cancellati (§2-ter)
+- [ ] Growth Gates G1–G3 verificati se il task tocca codice (§2-quater)
 - [ ] Nessun `console.log` / codice commentato / TODO lasciati nel diff
 
 ---
@@ -116,9 +144,12 @@ Un task è **completato** solo se:
 
 ## 8. Riferimenti veloci
 - `PROJECT_LOG.md` — diario, roadmap, ADR, rischi
+- `CODEMAP.md` — indice spaziale del codice (entry point, export, skill ref)
 - `api/AGENTS.md` — NestJS specifico, skill, Observe
 - `mobile/AGENTS.md` — Expo/Router/EAS specifico
 - `api/.agents/skills/` — 6 skill NestJS (auth, data, feature, testing, production, base)
 - `mobile/.agents/skills/` — 5 skill mobile (`expo-router` con 4 reference, `nativewind` con 4 reference, `tanstack-query` con 5 reference, `zustand` con 5 reference, `eas-build` con 6 reference)
 - `api/.oxlintrc.json`, `mobile/eslint.config.js`, `tailwind.config.js` — config lint/style
 - §2-bis — protocollo invocazione skill
+- §2-ter — CODEMAP (consultazione e manutenzione)
+- §2-quater — Growth Gates (soglie automatiche)
